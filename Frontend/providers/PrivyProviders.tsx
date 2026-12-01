@@ -9,6 +9,7 @@ import { WagmiProvider as PrivyWagmiProvider, createConfig } from '@privy-io/wag
 import { transports } from '@/config/wagmi';
 import { PrivyAccountBridge } from '@/lib/aa/privy-account';
 import { linkedEvmWallets, selectSessionWallet } from '@/lib/aa/session';
+import { WALLET_LIST, parseLoginMethods } from '@/lib/aa/login-methods';
 
 const config = createConfig({ chains: [CHAIN], transports });
 const restoreSessionWallet: NonNullable<React.ComponentProps<typeof PrivyWagmiProvider>['setActiveWalletForWagmi']> = ({ wallets, user }) => {
@@ -22,8 +23,9 @@ const restoreSessionWallet: NonNullable<React.ComponentProps<typeof PrivyWagmiPr
 // Gas sponsorship (paymaster) and the bundler are configured per network in the Privy dashboard;
 // see docs/FRONTEND_UX_AA_PLAN.md → "Gas + signing setup".
 const privyConfig: PrivyClientConfig = {
-  loginMethods: ['sms', 'email', 'google', 'apple', 'passkey', 'wallet'],
+  loginMethods: parseLoginMethods(process.env.NEXT_PUBLIC_PRIVY_LOGIN_METHODS),
   appearance: {
+    walletList: [...WALLET_LIST],
     theme: 'light',
     accentColor: '#4F46E5',
     logo: '/images/logo-black.svg',

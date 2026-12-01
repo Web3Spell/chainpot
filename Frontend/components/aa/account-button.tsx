@@ -6,10 +6,9 @@ import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { PRIVY_APP_ID } from '@/config/wagmi';
 import { useChainPotAccount } from '@/lib/aa/account';
 import { shortAddress } from '@/lib/pot';
-import { AccountAccessButton } from './account-access-button';
 
 /**
- * Sign-in control. With Privy it's "Sign in" → phone/email/Google/Apple/passkey, and a small menu
+ * Sign-in control. With Privy it's "Sign in" → the methods in lib/aa/login-methods, and a small menu
  * once signed in (no wallet jargon). Without Privy it's RainbowKit's wallet button.
  */
 export function AccountButton({ isDarkMode, compact }: { isDarkMode?: boolean; compact?: boolean }) {
@@ -36,7 +35,13 @@ function PrivyAccountButton({ isDarkMode }: { isDarkMode?: boolean }) {
     return <span role="status" className={`px-5 py-2 rounded-full text-sm font-bold opacity-50 ${solid}`}>Restoring…</span>;
   }
   if (account.access === 'signed-out') {
-    return <AccountAccessButton className={solid} />;
+    // A plain button, not <Button>: the shared primary colours fought the navbar's own and left a
+    // blank white pill after signing out.
+    return (
+      <button type="button" onClick={account.login} className={`min-h-11 px-5 rounded-full text-sm font-bold hover:opacity-90 ${solid}`}>
+        Sign in
+      </button>
+    );
   }
 
   const copy = async () => {
