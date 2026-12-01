@@ -20,7 +20,8 @@ export function cronUrl(appUrl: string, path: string) {
 export async function pingCron(appUrl: string, secret: string, path: string, fetchImpl: typeof fetch = fetch) {
   const res = await fetchImpl(cronUrl(appUrl, path), {
     headers: { authorization: `Bearer ${secret}` },
-    signal: AbortSignal.timeout(60_000),
+    // Autopay waits for each payment to be mined; give it the route's full 300 s.
+    signal: AbortSignal.timeout(290_000),
   });
   const body = await res.text();
   return { path, status: res.status, ok: res.ok, body: body.slice(0, 300) };

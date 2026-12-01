@@ -31,7 +31,7 @@ export async function GET(req: Request) {
   };
 
   const query = getQuery();
-  let activity: Record<string, number> | { error: string } = { error: "no database" };
+  let activity: Record<string, unknown> = { error: "no database" };
   if (query) {
     try {
       const [[r], [s], [m]] = await Promise.all([
@@ -39,7 +39,22 @@ export async function GET(req: Request) {
         query<{ n: number }>(`select count(*)::int as n from notification_log where sent_at > now() - interval '24 hours'`),
         query<{ n: number }>(`select count(*)::int as n from autopay_mandates where status = 'active'`),
       ]);
-      activity = { membersReachable: r?.n ?? 0, remindersSent24h: s?.n ?? 0, autopayActive: m?.n ?? 0 };
+      // Per-mandate state, so a payment that didn't happen shows why (no secrets, short addresses).
+      const mandates = await query<{ engine: string; pot_id: string; address: string; last_paid_cycle: number | null; last_attempt_at: string | null; last_error: string | null }>(
+        `select engine, pot_id::text, address, last_paid_cycle, last_attempt_at, last_error from autopay_mandates where status = 'active' order by created_at desc limit 20`,
+      );
+      activity = {
+        membersReachable: r?.n ?? 0,
+        remindersSent24h: s?.n ?? 0,
+        autopayActive: m?.n ?? 0,
+        autopay: mandates.map((x) => ({
+          pot: `${x.engine}:${x.pot_id}`,
+          member: `${x.address.slice(0, 6)}…${x.address.slice(-4)}`,
+          lastPaidRound: x.last_paid_cycle,
+          lastAttempt: x.last_attempt_at,
+          lastError: x.last_error,
+        })),
+      };
     } catch (err) {
       activity = { error: (err as Error).message.split("\n")[0] };
     }
