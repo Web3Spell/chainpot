@@ -25,13 +25,14 @@ const PREF_LABEL: Record<PrefKey, string> = {
 
 /**
  * Where and when ChainPot reminds you. Contacts are the phone/email you signed in with (verified by
- * Privy); the server never accepts a contact typed in here. Shown only for signed-in smart accounts.
+ * Privy); the server never accepts a contact typed in here. Members who signed in with a wallet can add
+ * and verify an email (or phone) through Privy, which then shows up here.
  */
 export function ReminderSettings({ isDarkMode }: { isDarkMode: boolean }) {
   const account = useChainPotAccount();
   const { country } = useCurrency();
   const queryClient = useQueryClient();
-  const enabled = account.mode === 'smart' && account.isConnected && !!account.getIdentityToken;
+  const enabled = account.isConnected && !!account.getIdentityToken;
 
   const authed = async (init?: RequestInit) => {
     const token = await account.getIdentityToken?.();
@@ -72,10 +73,11 @@ export function ReminderSettings({ isDarkMode }: { isDarkMode: boolean }) {
 
   const phone = account.contacts?.phone;
   const email = account.contacts?.email;
-  const channelRows: { key: Channel; label: string; available: boolean }[] = [
-    { key: 'whatsapp', label: phone ? `WhatsApp to ${phone}` : 'WhatsApp (sign in with your phone to enable)', available: !!phone },
-    { key: 'sms', label: phone ? `SMS to ${phone}` : 'SMS (sign in with your phone to enable)', available: !!phone },
-    { key: 'email', label: email ? `Email to ${email}` : 'Email (sign in with email to enable)', available: !!email },
+  const canAdd = (kind: 'email' | 'phone') => !!account.addContact && !!account.addableContacts?.includes(kind);
+  const channelRows: { key: Channel; label: string; available: boolean; add?: 'email' | 'phone' }[] = [
+    { key: 'email', label: email ? `Email to ${email}` : 'Email (add an email to enable)', available: !!email, add: !email && canAdd('email') ? 'email' : undefined },
+    { key: 'whatsapp', label: phone ? `WhatsApp to ${phone}` : 'WhatsApp (add a phone number to enable)', available: !!phone, add: !phone && canAdd('phone') ? 'phone' : undefined },
+    { key: 'sms', label: phone ? `SMS to ${phone}` : 'SMS (add a phone number to enable)', available: !!phone },
   ];
 
   return (
@@ -91,16 +93,24 @@ export function ReminderSettings({ isDarkMode }: { isDarkMode: boolean }) {
               <fieldset>
                 <legend className="text-sm font-bold mb-2">Send to</legend>
                 {channelRows.map((c) => (
-                  <label key={c.key} className={`flex items-center gap-2 text-sm py-1 ${c.available ? '' : 'opacity-50'}`}>
-                    <input
-                      type="checkbox"
-                      disabled={!c.available}
-                      checked={draft.channels[c.key] && c.available}
-                      onChange={(e) => setDraft({ ...draft, channels: { ...draft.channels, [c.key]: e.target.checked } })}
-                    />
-                    {c.label}
-                  </label>
+                  <div key={c.key} className="flex flex-wrap items-center gap-x-3 py-1">
+                    <label className={`flex items-center gap-2 text-sm ${c.available ? '' : 'opacity-50'}`}>
+                      <input
+                        type="checkbox"
+                        disabled={!c.available}
+                        checked={draft.channels[c.key] && c.available}
+                        onChange={(e) => setDraft({ ...draft, channels: { ...draft.channels, [c.key]: e.target.checked } })}
+                      />
+                      {c.label}
+                    </label>
+                    {c.add && (
+                      <button type="button" onClick={() => account.addContact?.(c.add!)} className="text-sm font-bold text-cp-accent underline underline-offset-4">
+                        {c.add === 'email' ? 'Add email' : 'Add phone'}
+                      </button>
+                    )}
+                  </div>
                 ))}
+                {!email && !phone && <p className={`text-xs mt-2 ${muted}`}>We send a code to confirm it’s yours. We only use it for ChainPot reminders.</p>}
               </fieldset>
               <fieldset>
                 <legend className="text-sm font-bold mb-2">Remind me when</legend>
