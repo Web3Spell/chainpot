@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { getQuery } from "@/lib/server/db";
 import { requireCron } from "@/lib/server/route-auth";
-import { canEnableAutopay } from "@/lib/server/autopay";
 import { NETWORK } from "@/config/network";
 
 // GET /api/cron/status — setup checklist for reminders + autopay, behind `Authorization: Bearer $CRON_SECRET`.
@@ -24,7 +23,7 @@ export async function GET(req: Request) {
     whatsapp: set(env.TWILIO_ACCOUNT_SID) && set(env.TWILIO_AUTH_TOKEN) && set(env.TWILIO_WHATSAPP_FROM),
     appUrl: set(env.APP_URL),
     autopay: {
-      ready: canEnableAutopay(),
+      ready: key?.length === 32 && set(env.CRON_SECRET) && set(env.AUTOPAY_BUNDLER_URL) && (set(env.AUTOPAY_PAYMASTER_URL) || env.NEXT_PUBLIC_GAS_SPONSORED === "false"),
       encryptionKeyValid: key?.length === 32,
       bundlerUrl: set(env.AUTOPAY_BUNDLER_URL),
       paymasterUrl: set(env.AUTOPAY_PAYMASTER_URL),
