@@ -3,27 +3,73 @@
 // Privy-only half of the account layer. Imported solely from providers/PrivyProviders (client-only),
 // so no Privy code reaches server rendering.
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAccount } from 'wagmi';
-import { getIdentityToken, useMfaEnrollment, usePrivy, useUser } from '@privy-io/react-auth';
+import { getIdentityToken, useConnectWallet, useMfaEnrollment, usePrivy, useUser, useWallets } from '@privy-io/react-auth';
 import { useSmartWallets } from '@privy-io/react-auth/smart-wallets';
+import { useSetActiveWallet } from '@privy-io/wagmi';
 import { useGrantAutopay } from './privy-autopay';
 import { clearIdentityToken, sharedIdentityToken } from './identity-token';
-import { AccountContext, SPONSORED, encodeCall, useEoaSendCalls, type ChainPotAccount, type ContractCall } from './account';
+import { AccountContext, SPONSORED, encodeCall, useEoaSendCalls, useOwnWalletSponsored, type ChainPotAccount, type ContractCall } from './account';
+import { accountAccess, linkedEvmWallets } from './session';
+import { WALLET_LIST } from './login-methods';
 
 // ---- Smart-account mode (Privy) ----
 
 export function PrivyAccountBridge({ children }: { children: React.ReactNode }) {
   const { ready, authenticated, user, login, logout } = usePrivy();
+  const { ready: walletsReady, wallets } = useWallets();
+  const { setActiveWallet } = useSetActiveWallet();
+  const { connectWallet } = useConnectWallet();
   const { client } = useSmartWallets();
   const { showMfaEnrollmentModal } = useMfaEnrollment();
   // Users who sign in with their own wallet through Privy have no smart wallet; they act as an EOA.
-  const { address: externalAddress } = useAccount();
+  const { address: wagmiAddress, status } = useAccount();
   const eoaSend = useEoaSendCalls();
 
-  const smartAddress = (user?.smartWallet?.address ?? client?.account?.address) as `0x${string}` | undefined;
+  const linkedExternalWallets = linkedEvmWallets(user).filter((wallet) => wallet.walletClientType !== 'privy');
+  const externalAddress = status === 'connected' && linkedExternalWallets.some(
+    (wallet) => wallet.address.toLowerCase() === wagmiAddress?.toLowerCase(),
+  ) ? wagmiAddress : undefined;
+  const linkedExternal = linkedExternalWallets[0]?.address;
+  const hasExternalWallet = linkedExternalWallets.length > 0;
+  // Returning Rabby/MetaMask users: once the extension exposes the linked address again, hand it to wagmi
+  // ourselves instead of waiting for a cached connector that a reopened browser may not have.
+  const liveLinkedWallet = wallets.find((w) => linkedExternalWallets.some((l) => l.address.toLowerCase() === w.address.toLowerCase()));
+  useEffect(() => {
+    if (authenticated && !user?.smartWallet && status === 'disconnected' && liveLinkedWallet) void setActiveWallet(liveLinkedWallet).catch(() => {});
+  }, [authenticated, user?.smartWallet, status, liveLinkedWallet, setActiveWallet]);
+  // Extensions can take a few seconds to unlock and announce themselves; don't flash "reconnect" meanwhile.
+  const [graceOver, setGraceOver] = useState(false);
+  useEffect(() => {
+    if (!walletsReady) return;
+    const t = setTimeout(() => setGraceOver(true), 4000);
+    return () => clearTimeout(t);
+  }, [walletsReady]);
+  const smartAddress = (authenticated ? user?.smartWallet?.address ?? client?.account?.address : undefined) as `0x${string}` | undefined;
   const isSmart = !!smartAddress;
-  const address = smartAddress ?? externalAddress;
+  const ownWalletSponsored = useOwnWalletSponsored(!isSmart && !!externalAddress);
+  const address = authenticated ? smartAddress ?? externalAddress : undefined;
+  const access = accountAccess({
+    authReady: ready, authenticated, address, walletsReady,
+    reconnecting: status === 'connecting' || status === 'reconnecting' || (hasExternalWallet && !graceOver),
+    hasExternalWallet,
+  });
+  const signIn = useCallback(() => {
+    if (access === 'signed-out') login();
+  }, [access, login]);
+  const reconnectWallet = useCallback(() => {
+    if (access !== 'reconnect') return;
+    const linked = linkedExternal;
+    connectWallet({
+      walletChainType: 'ethereum-only',
+      // Only the wallets installed in this browser (+ WalletConnect), not Privy's whole directory.
+      walletList: [...WALLET_LIST],
+      description: linked
+        ? `Unlock or reconnect the wallet you signed in with (${linked.slice(0, 6)}…${linked.slice(-4)}).`
+        : 'Unlock or reconnect the wallet you signed in with.',
+    });
+  }, [access, connectWallet, linkedExternal]);
   const grantAutopay = useGrantAutopay(smartAddress);
   const label = user?.email?.address ?? user?.phone?.number ?? user?.google?.email ?? undefined;
   const passkeyProtected = !!user?.mfaMethods?.includes('passkey');
@@ -55,13 +101,15 @@ export function PrivyAccountBridge({ children }: { children: React.ReactNode }) 
   const value = useMemo<ChainPotAccount>(
     () => ({
       mode: isSmart ? 'smart' : 'eoa',
-      ready,
-      isConnected: ready && authenticated && !!address,
+      ready: access !== 'loading',
+      isConnected: access === 'connected',
+      access,
       address,
       label,
-      sponsored: isSmart && SPONSORED,
+      sponsored: isSmart ? SPONSORED : ownWalletSponsored,
       passkeyProtected: isSmart && passkeyProtected,
-      login,
+      login: signIn,
+      reconnectWallet: access === 'reconnect' ? reconnectWallet : undefined,
       logout: signOut,
       enrollPasskey: isSmart ? showMfaEnrollmentModal : undefined,
       contacts: { email: user?.email?.address, phone: user?.phone?.number },
@@ -69,7 +117,7 @@ export function PrivyAccountBridge({ children }: { children: React.ReactNode }) 
       grantAutopay: isSmart ? grantAutopay : undefined,
       sendCalls: isSmart ? smartSend : eoaSend,
     }),
-    [isSmart, ready, authenticated, address, label, passkeyProtected, login, signOut, showMfaEnrollmentModal, smartSend, eoaSend, user?.email?.address, user?.phone?.number, grantAutopay, identityToken],
+    [isSmart, ownWalletSponsored, access, address, label, passkeyProtected, signIn, reconnectWallet, signOut, showMfaEnrollmentModal, smartSend, eoaSend, user?.email?.address, user?.phone?.number, grantAutopay, identityToken],
   );
 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;

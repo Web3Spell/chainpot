@@ -5,7 +5,7 @@ import { SignJWT, generateKeyPair } from "jose";
 import { beforeAll, describe, expect, it } from "vitest";
 import { AuthError, verifyIdentityToken } from "./auth";
 import type { Query } from "./db";
-import { getProfile, ProfileError, recipientsFor, saveProfile } from "./profiles";
+import { ensureReminderDefaults, getProfile, ProfileError, recipientsFor, saveProfile } from "./profiles";
 
 const APP_ID = "test-app";
 const WALLET = "0x00000000000000000000000000000000000000A1";
@@ -79,5 +79,30 @@ describe("profiles", () => {
     await expect(saveProfile(query, identity, { country: "XX" })).rejects.toBeInstanceOf(ProfileError);
     await expect(saveProfile(query, { userId: "did:privy:bob" }, { channels: { sms: true } })).rejects.toBeInstanceOf(ProfileError);
     await expect(saveProfile(query, identity, { channels: { email: "yes" } })).rejects.toBeInstanceOf(ProfileError);
+  });
+});
+
+describe("default reminders", () => {
+  const carol = { userId: "did:privy:carol", smartWallet: "0x00000000000000000000000000000000000000C3" as `0x${string}`, email: "carol@example.com" };
+
+  it("turns on email reminders for a new member who signed in with email", async () => {
+    await ensureReminderDefaults(query, carol);
+    expect((await getProfile(query, carol)).channels).toEqual({ email: true, sms: false, whatsapp: false });
+    const [r] = await recipientsFor(query, [carol.smartWallet]);
+    expect(r.contacts).toEqual([{ kind: "email", value: "carol@example.com" }]);
+    expect(r.prefs.payment_due).toBe(true);
+  });
+
+  it("never overrides a member who switched email off", async () => {
+    await saveProfile(query, carol, { channels: { email: false } });
+    await ensureReminderDefaults(query, carol);
+    expect((await getProfile(query, carol)).channels.email).toBe(false);
+    expect(await recipientsFor(query, [carol.smartWallet])).toEqual([]);
+  });
+
+  it("does nothing without a verified email (wallet-only or phone-only sign-in)", async () => {
+    const dave = { userId: "did:privy:dave", smartWallet: "0x00000000000000000000000000000000000000D4" as `0x${string}`, phone: "+15550000000" };
+    await ensureReminderDefaults(query, dave);
+    expect((await getProfile(query, dave)).channels).toEqual({ email: false, sms: false, whatsapp: false });
   });
 });

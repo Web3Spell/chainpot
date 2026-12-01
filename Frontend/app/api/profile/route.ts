@@ -2,7 +2,7 @@ import { limitResponse, rateLimit, readJson } from "@/lib/server/limits";
 import { NextResponse } from "next/server";
 import { getQuery } from "@/lib/server/db";
 import { AuthError, identityFromRequest } from "@/lib/server/auth";
-import { getProfile, ProfileError, saveProfile } from "@/lib/server/profiles";
+import { ensureReminderDefaults, getProfile, ProfileError, saveProfile } from "@/lib/server/profiles";
 
 // GET/PUT /api/profile — the signed-in user's country, display name and reminder settings.
 // Auth: Privy identity token (`privy-id-token` header or cookie). Contacts come from that token.
@@ -18,7 +18,10 @@ async function handle(req: Request, write: boolean) {
     return NextResponse.json({ error: (err as Error).message }, { status });
   }
   try {
-    if (!write) return NextResponse.json(await getProfile(query, identity), { headers: { "cache-control": "no-store" } });
+    if (!write) {
+      await ensureReminderDefaults(query, identity);
+      return NextResponse.json(await getProfile(query, identity), { headers: { "cache-control": "no-store" } });
+    }
     await rateLimit(query, `user:${identity.userId}:profile.put`, 30, 3600);
     const body = await readJson(req);
     return NextResponse.json(await saveProfile(query, identity, (body ?? {}) as never), { headers: { "cache-control": "no-store" } });

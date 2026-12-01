@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useMemo } from 'react';
 import { useAccount, useConfig } from 'wagmi';
-import { waitForTransactionReceipt, writeContract } from 'wagmi/actions';
+import { getCapabilities, sendCalls, waitForCallsStatus, waitForTransactionReceipt, writeContract } from 'wagmi/actions';
+import { useCapabilities } from 'wagmi';
 import { useConnectModal } from '@rainbow-me/rainbowkit';
 import { useDisconnect } from 'wagmi';
 import { encodeFunctionData, type Abi, type Hex } from 'viem';
@@ -33,14 +34,16 @@ export interface ChainPotAccount {
   mode: 'smart' | 'eoa';
   ready: boolean;
   isConnected: boolean;
+  access: ReturnType<typeof import('./session').accountAccess>;
   address?: `0x${string}`;
   /** Email or phone the user signed in with (smart mode only). */
   label?: string;
-  /** Gas is paid by the paymaster (smart mode with a paymaster configured in the Privy dashboard). */
+  /** Gas is paid by the paymaster: smart mode, or an own wallet that supports EIP-5792 paymasterService. */
   sponsored: boolean;
   /** Passkey / Face ID is required to sign (smart mode, once enrolled). */
   passkeyProtected: boolean;
   login: () => void;
+  reconnectWallet?: () => void;
   logout: () => void;
   /** Phone / email Privy has verified for this user (smart mode). */
   contacts?: { email?: string; phone?: string };
@@ -65,11 +68,53 @@ export function useChainPotAccount(): ChainPotAccount {
   return ctx;
 }
 
-/** Own-wallet sends: EOAs can't batch, so each call is mined before the next (e.g. approve before pay). */
+type Capabilities = { paymasterService?: { supported?: boolean }; atomic?: { status?: string } } | undefined;
+const sponsorable = (caps: Capabilities) => SPONSORED && !!caps?.paymasterService?.supported;
+const userRejected = (err: unknown) => {
+  const e = err as { code?: number; name?: string; cause?: { code?: number } };
+  return e?.code === 4001 || e?.cause?.code === 4001 || e?.name === 'UserRejectedRequestError';
+};
+
+/** True when the connected own-wallet accepts our paymaster (EIP-5792 paymasterService), so fees are free. */
+export function useOwnWalletSponsored(enabled: boolean) {
+  const { address, chainId } = useAccount();
+  const { data } = useCapabilities({ account: address, chainId, query: { enabled: enabled && SPONSORED && !!address, retry: false, staleTime: 300_000 } });
+  return enabled && sponsorable(data as Capabilities);
+}
+
+/**
+ * Own-wallet sends. If the wallet supports EIP-5792 with a paymaster (Coinbase Wallet / Base Account, and
+ * newer MetaMask/others), the calls go as one sponsored batch through /api/paymaster: free, and approve+pay
+ * in one prompt. Otherwise each call is a normal transaction, mined before the next, and the wallet pays gas.
+ */
 export function useEoaSendCalls() {
   const config = useConfig();
   return useCallback(
     async (calls: ContractCall[]) => {
+      if (SPONSORED && calls.length > 0) {
+        const chainId = config.state.chainId;
+        const caps = (await getCapabilities(config, { chainId }).catch(() => undefined)) as Capabilities;
+        if (sponsorable(caps)) {
+          let id: string | undefined;
+          try {
+            ({ id } = await sendCalls(config, {
+              chainId,
+              calls: calls.map(encodeCall),
+              capabilities: { paymasterService: { url: `${window.location.origin}/api/paymaster` } },
+            }));
+          } catch (err) {
+            // The member said no: stop. Anything else (sponsor refused, wallet quirk) falls back to paying gas.
+            if (userRejected(err)) throw err;
+          }
+          if (id) {
+            // Once submitted, never fall back: that could pay twice.
+            const result = await waitForCallsStatus(config, { id, timeout: 180_000 });
+            const hash = result.receipts?.at(-1)?.transactionHash;
+            if (result.status !== 'success' || !hash) throw new Error('The transaction was reverted on-chain.');
+            return hash;
+          }
+        }
+      }
       // writeContract keeps the ABI so reverts decode to named errors.
       let hash: Hex | undefined;
       for (const call of calls) {
@@ -91,20 +136,22 @@ export function WalletAccountBridge({ children }: { children: React.ReactNode })
   const { openConnectModal } = useConnectModal();
   const { disconnect } = useDisconnect();
   const sendCalls = useEoaSendCalls();
+  const sponsored = useOwnWalletSponsored(isConnected);
 
   const value = useMemo<ChainPotAccount>(
     () => ({
       mode: 'eoa',
       ready: status !== 'reconnecting' && status !== 'connecting',
       isConnected,
+      access: isConnected ? 'connected' : status === 'disconnected' ? 'signed-out' : 'loading',
       address,
-      sponsored: false,
+      sponsored,
       passkeyProtected: false,
       login: () => openConnectModal?.(),
       logout: () => disconnect(),
       sendCalls,
     }),
-    [status, isConnected, address, openConnectModal, disconnect, sendCalls],
+    [status, isConnected, address, sponsored, openConnectModal, disconnect, sendCalls],
   );
 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
