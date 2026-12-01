@@ -37,8 +37,11 @@ export function MembersList({ potId, engine }: { potId: bigint; engine: Engine; 
                   <span className="font-bold truncate">{you ? 'You' : shortAddress(m.address)}{sameAddress(m.address, pot.creator) && <span className="font-normal text-cp-muted"> · started it</span>}</span>
                 </div>
                 <div className="flex flex-wrap justify-end gap-1">
-                  {m.defaulted ? <StatusPill tone="danger">Missed a payment</StatusPill> : active && (m.paid ? <StatusPill tone="success">Paid</StatusPill> : <StatusPill tone="warn">Not paid yet</StatusPill>)}
-                  {m.hasWon && <StatusPill tone="accent">Received</StatusPill>}
+                  {m.defaulted ? <StatusPill tone="danger">Missed a payment</StatusPill> : active && (m.paid
+                    ? <StatusPill tone="success">Paid round {pot.currentCycle}</StatusPill>
+                    : <StatusPill tone="warn">Round {pot.currentCycle}: not paid yet</StatusPill>)}
+                  {/* Winning an earlier round doesn't excuse later ones: everyone pays every round. */}
+                  {m.hasWon && <StatusPill tone="accent">Got the pot</StatusPill>}
                 </div>
               </li>
             );
