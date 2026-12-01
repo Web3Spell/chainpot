@@ -67,8 +67,8 @@ export async function saveProfile(query: Query, identity: PrivyIdentity, input: 
     if (v !== undefined && typeof v !== "boolean") throw new ProfileError(`channels.${c} must be boolean`);
     channels[c] = v === true;
   }
-  if (channels.email && !identity.email) throw new ProfileError("sign in with an email to get email reminders");
-  if ((channels.sms || channels.whatsapp) && !identity.phone) throw new ProfileError("sign in with a phone number to get SMS/WhatsApp reminders");
+  if (channels.email && !identity.email) throw new ProfileError("add and verify an email to get email reminders");
+  if ((channels.sms || channels.whatsapp) && !identity.phone) throw new ProfileError("add and verify a phone number to get SMS/WhatsApp reminders");
   const prefs = { ...DEFAULT_PREFS };
   for (const k of PREF_KEYS) {
     const v = input.prefs?.[k];

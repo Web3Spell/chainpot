@@ -45,8 +45,12 @@ export interface ChainPotAccount {
   login: () => void;
   reconnectWallet?: () => void;
   logout: () => void;
-  /** Phone / email Privy has verified for this user (smart mode). */
+  /** Phone / email Privy has verified for this user. */
   contacts?: { email?: string; phone?: string };
+  /** Add and verify an email (or phone) for reminders, e.g. for members who signed in with a wallet. */
+  addContact?: (kind: 'email' | 'phone') => void;
+  /** Which contact kinds addContact can add (phone only when SMS sign-in is switched on). */
+  addableContacts?: ('email' | 'phone')[];
   /**
    * Sign the autopay permission for one pot (smart mode, Kernel wallets). Returns the serialized
    * permission — limits + owner signature, no private key — for the server to activate.

@@ -5,14 +5,18 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAccount } from 'wagmi';
-import { getIdentityToken, useConnectWallet, useMfaEnrollment, usePrivy, useUser, useWallets } from '@privy-io/react-auth';
+import { getIdentityToken, useConnectWallet, useLinkAccount, useMfaEnrollment, usePrivy, useUser, useWallets } from '@privy-io/react-auth';
+import { useQueryClient } from '@tanstack/react-query';
 import { useSmartWallets } from '@privy-io/react-auth/smart-wallets';
 import { useSetActiveWallet } from '@privy-io/wagmi';
 import { useGrantAutopay } from './privy-autopay';
 import { clearIdentityToken, sharedIdentityToken } from './identity-token';
 import { AccountContext, SPONSORED, encodeCall, useEoaSendCalls, useOwnWalletSponsored, type ChainPotAccount, type ContractCall } from './account';
 import { accountAccess, linkedEvmWallets } from './session';
-import { WALLET_LIST } from './login-methods';
+import { WALLET_LIST, parseLoginMethods } from './login-methods';
+
+const LOGIN_METHODS = parseLoginMethods(process.env.NEXT_PUBLIC_PRIVY_LOGIN_METHODS);
+const ADDABLE: ('email' | 'phone')[] = LOGIN_METHODS.includes('sms') ? ['email', 'phone'] : ['email'];
 
 // ---- Smart-account mode (Privy) ----
 
@@ -77,6 +81,17 @@ export function PrivyAccountBridge({ children }: { children: React.ReactNode }) 
   const userId = user?.id;
   // Keyed by wallet too: a new account's first token can predate its smart wallet (see identity-token.ts).
   const { refreshUser } = useUser();
+  // Linking a verified email/phone (Privy sends the code) puts it in the identity token, which is where
+  // the server reads reminder contacts from. Drop the cached token so the next call carries it.
+  const queryClient = useQueryClient();
+  const { linkEmail, linkPhone } = useLinkAccount({
+    onSuccess: async () => {
+      await refreshUser().catch(() => undefined);
+      clearIdentityToken();
+      await queryClient.invalidateQueries({ queryKey: ['profile'] });
+    },
+  });
+  const addContact = useCallback((kind: 'email' | 'phone') => (kind === 'email' ? linkEmail() : linkPhone()), [linkEmail, linkPhone]);
   const identityToken = useCallback(
     () => (userId ? sharedIdentityToken(getIdentityToken, userId, Date.now, { wallet: smartAddress, refresh: refreshUser }) : Promise.resolve(null)),
     [userId, smartAddress, refreshUser],
@@ -113,11 +128,13 @@ export function PrivyAccountBridge({ children }: { children: React.ReactNode }) 
       logout: signOut,
       enrollPasskey: isSmart ? showMfaEnrollmentModal : undefined,
       contacts: { email: user?.email?.address, phone: user?.phone?.number },
+      addContact,
+      addableContacts: ADDABLE,
       getIdentityToken: identityToken,
       grantAutopay: isSmart ? grantAutopay : undefined,
       sendCalls: isSmart ? smartSend : eoaSend,
     }),
-    [isSmart, ownWalletSponsored, access, address, label, passkeyProtected, signIn, reconnectWallet, signOut, showMfaEnrollmentModal, smartSend, eoaSend, user?.email?.address, user?.phone?.number, grantAutopay, identityToken],
+    [isSmart, ownWalletSponsored, access, address, label, passkeyProtected, signIn, reconnectWallet, signOut, showMfaEnrollmentModal, smartSend, eoaSend, user?.email?.address, user?.phone?.number, grantAutopay, identityToken, addContact],
   );
 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
