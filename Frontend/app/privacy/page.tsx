@@ -35,7 +35,7 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>to sign you in, run your account and sponsor your transactions;</li>
-        <li>to show amounts in your currency and send the payment reminders you turned on;</li>
+        <li>to show amounts in your currency and send payment reminders (email reminders are on by default if you signed in with email; SMS and WhatsApp only if you turn them on; you can switch any of them off);</li>
         <li>to manage invites and circles you create or join;</li>
         <li>to prevent fraud, abuse and spam, enforce our Terms and keep the service secure;</li>
         <li>to keep proof that you accepted our Terms; and</li>

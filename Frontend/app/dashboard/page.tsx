@@ -23,9 +23,12 @@ export default function HomePage() {
             <h1 className="text-4xl md:text-5xl font-black">Your circles</h1>
             <p className="text-cp-muted mt-1">What&apos;s due, what you&apos;ve received, and what&apos;s next.</p>
           </div>
-          <ButtonLink href="/pots/create" size="lg">
-            <Plus className="h-5 w-5" aria-hidden="true" /> Start a circle
-          </ButtonLink>
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink href="/account" size="lg" variant="secondary">Your account</ButtonLink>
+            <ButtonLink href="/pots/create" size="lg">
+              <Plus className="h-5 w-5" aria-hidden="true" /> Start a circle
+            </ButtonLink>
+          </div>
         </header>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] items-start">

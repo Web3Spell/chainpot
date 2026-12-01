@@ -87,3 +87,13 @@ export function useRegisterMember() {
 export function registerMemberCall() {
   return contractCall({ ...registryConfig, functionName: "registerMember", args: [] });
 }
+
+/** Missed payments recorded against this address across all circles (2 = blocked from new circles). */
+export function useDefaultCount(user: `0x${string}` | undefined) {
+  return useReadContract({
+    ...registryConfig,
+    functionName: "defaultCount",
+    args: user ? [user] : undefined,
+    query: { enabled: !!user },
+  });
+}

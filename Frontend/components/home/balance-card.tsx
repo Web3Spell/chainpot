@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { NETWORK } from '@/config/network';
-import { Copy, Plus, Wallet } from 'lucide-react';
+import { ArrowUpRight, Copy, Plus, Wallet } from 'lucide-react';
 import { useChainPotAccount } from '@/lib/aa/account';
 import { useClaim, useWithdrawable } from '@/hooks/useVault';
 import { useUSDCBalance } from '@/hooks/useUsdc';
@@ -11,6 +11,7 @@ import { Card, Skeleton } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ONRAMP_ENABLED } from '@/lib/onramp';
 import { AddMoneySheet } from './add-money';
+import { SendMoneySheet } from './send-money';
 
 /** What the member has: spendable balance + money waiting in ChainPot, with one way in and one way out. */
 export function BalanceCard() {
@@ -21,6 +22,7 @@ export function BalanceCard() {
   const claim = useClaim();
   const [copied, setCopied] = useState(false);
   const [addMoneyOpen, setAddMoneyOpen] = useState(false);
+  const [sendOpen, setSendOpen] = useState(false);
   if (!account.isConnected) return null;
 
   const copy = async () => {
@@ -71,6 +73,11 @@ export function BalanceCard() {
             {copied ? 'Address copied' : 'Add money (copy my address)'}
           </Button>
         )}
+        {(wallet ?? BigInt(0)) > BigInt(0) && (
+          <Button variant="secondary" onClick={() => setSendOpen(true)}>
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" /> Send
+          </Button>
+        )}
         {NETWORK.faucet && (
           <a href={NETWORK.faucet} target="_blank" rel="noreferrer" className="inline-flex items-center min-h-11 px-2 text-sm font-bold underline underline-offset-4 text-cp-accent">
             Get test USDC
@@ -78,6 +85,7 @@ export function BalanceCard() {
         )}
       </div>
       {addMoneyOpen && <AddMoneySheet onClose={() => setAddMoneyOpen(false)} />}
+      {sendOpen && <SendMoneySheet onClose={() => setSendOpen(false)} />}
     </Card>
   );
 }

@@ -3,6 +3,7 @@ import { getQuery } from "@/lib/server/db";
 import { AuthError, identityFromRequest } from "@/lib/server/auth";
 import { limitResponse, rateLimit, readJson } from "@/lib/server/limits";
 import { hasAccepted, recordAcceptance, TermsError } from "@/lib/server/terms";
+import { ensureReminderDefaults } from "@/lib/server/profiles";
 
 // GET  /api/terms — has the signed-in user accepted the current Terms version?
 // POST /api/terms — record acceptance of the current version ({ version, acceptedAt }).
@@ -25,6 +26,7 @@ async function handle(req: Request, write: boolean) {
     await rateLimit(query, `user:${identity.userId}:terms.post`, 20, 3600);
     const body = ((await readJson(req)) ?? {}) as Record<string, unknown>;
     const out = await recordAcceptance(query, identity, body, req.headers.get("user-agent"));
+    await ensureReminderDefaults(query, identity);
     return NextResponse.json(out, { headers: { "cache-control": "no-store" } });
   } catch (err) {
     const limited = limitResponse(err);

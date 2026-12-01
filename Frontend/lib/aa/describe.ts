@@ -1,8 +1,10 @@
 import { CONTRACT_CONFIG } from "@/config/hooksConf";
+import { NETWORK } from "@/config/network";
 import type { ContractCall } from "./account";
 
 // Plain-language descriptions for the confirmation sheet, plus the address allowlist: the app will
-// only ever ask the user to sign calls to ChainPot's own contracts and USDC (approve to the Vault).
+// only ever ask the user to sign calls to ChainPot's own contracts and USDC: approvals to the Vault,
+// and transfers the user typed in the Send sheet (never to a ChainPot contract, where USDC would be stuck).
 
 const A = CONTRACT_CONFIG.addresses;
 const lower = (a: string) => a.toLowerCase();
@@ -32,7 +34,18 @@ export function describeCall(call: ContractCall, meta?: { amount?: bigint }): Ca
   const pot = ENGINE_NAME[to] ? `${ENGINE_NAME[to]} #${String(args[0])}` : "";
 
   if (to === lower(A.usdc)) {
-    if (call.functionName !== "approve") return { text: "USDC call", blocked: "Only approvals to the ChainPot Vault are allowed." };
+    if (call.functionName === "transfer") {
+      const recipient = String(args[0] ?? "");
+      if (!/^0x[0-9a-fA-F]{40}$/.test(recipient) || /^0x0{40}$/i.test(recipient)) {
+        return { text: "Send USDC", blocked: "That isn't a valid recipient address." };
+      }
+      if (ALLOWED.has(lower(recipient))) {
+        return { text: "Send USDC", blocked: "That's a ChainPot contract. USDC sent there directly can't be recovered." };
+      }
+      const amount = asBig(args[1]);
+      return { text: `Send ${fmt(amount)} USDC to ${recipient.slice(0, 6)}…${recipient.slice(-4)} on ${NETWORK.label}. This can't be undone.`, amount };
+    }
+    if (call.functionName !== "approve") return { text: "USDC call", blocked: "Only approvals to the ChainPot Vault and sends you start are allowed." };
     if (lower(String(args[0])) !== lower(A.vault)) return { text: "Approve USDC", blocked: "Approval to an address that isn't the ChainPot Vault." };
     return { text: "Allow ChainPot to take exactly this amount of USDC for this payment", amount: asBig(args[1]) };
   }

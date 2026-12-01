@@ -143,3 +143,34 @@ export async function recipientsFor(query: Query, addresses: string[]): Promise<
   }
   return [...byAddress.values()];
 }
+
+/**
+ * Payment reminders are on by default for anyone signed in with a verified email: missing a payment
+ * costs a member their place, so silence is the worse default. Runs only for users who have never
+ * saved reminder settings (no notification_prefs row) and never overrides a choice they made.
+ * SMS/WhatsApp stay opt-in (they cost money and need carrier templates). Never throws.
+ */
+export async function ensureReminderDefaults(query: Query, identity: PrivyIdentity): Promise<void> {
+  if (!identity.email) return;
+  try {
+    const address = (identity.account ?? identity.smartWallet)?.toLowerCase() ?? null;
+    await query(
+      `insert into profiles (user_id, address) values ($1, $2)
+       on conflict (user_id) do update set address = coalesce(profiles.address, excluded.address)`,
+      [identity.userId, address],
+    );
+    const created = await query(
+      `insert into notification_prefs (user_id, email_enabled) values ($1, true) on conflict (user_id) do nothing returning user_id`,
+      [identity.userId],
+    );
+    if (created.length) {
+      await query(
+        `insert into contact_methods (user_id, kind, value, verified_at) values ($1, 'email', $2, now())
+         on conflict (user_id, kind, value) do nothing`,
+        [identity.userId, identity.email],
+      );
+    }
+  } catch (err) {
+    console.error("reminder defaults", (err as Error).message);
+  }
+}

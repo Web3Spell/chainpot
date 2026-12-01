@@ -8,6 +8,16 @@ import { CONTRACT_CONFIG } from '../config/hooksConf';
 // Minimal ERC-20 ABI slices we need
 export const USDC_ABI = [
   {
+    name: 'transfer',
+    type: 'function',
+    stateMutability: 'nonpayable',
+    inputs: [
+      { name: 'to', type: 'address' },
+      { name: 'amount', type: 'uint256' }
+    ],
+    outputs: [{ name: '', type: 'bool' }]
+  },
+  {
     name: 'approve',
     type: 'function',
     stateMutability: 'nonpayable',
@@ -111,6 +121,19 @@ export function useUSDCApprove(spender?: `0x${string}` | null) {
       args: [spend, amount],
     });
   return { ...action, approve };
+}
+
+/** Send USDC from the member's ChainPot account (smart wallet or own wallet) to any Base address. */
+export function useUSDCSend() {
+  const action = useContractAction();
+  const send = (to: `0x${string}`, amount: bigint) =>
+    action.write({
+      address: CONTRACT_CONFIG.addresses.usdc as `0x${string}`,
+      abi: USDC_ABI,
+      functionName: 'transfer',
+      args: [to, amount],
+    });
+  return { ...action, send };
 }
 
 /** Exact-amount USDC approval to the Vault, for batching in front of a payment. */

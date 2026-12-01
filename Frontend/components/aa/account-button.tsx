@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { PRIVY_APP_ID } from '@/config/wagmi';
 import { useChainPotAccount } from '@/lib/aa/account';
@@ -65,6 +66,11 @@ function PrivyAccountButton({ isDarkMode }: { isDarkMode?: boolean }) {
                 : 'Your ChainPot account couldn’t load. Try signing out and back in.'}
             {account.address && <div className="font-mono text-black text-[11px] break-all mt-1">{account.address}</div>}
           </div>
+          {account.address && (
+            <Link role="menuitem" href="/account" onClick={() => setOpen(false)} className="block w-full text-left px-3 py-2 rounded-xl hover:bg-black/5 text-sm font-bold">
+              Your account · balance, send, reputation
+            </Link>
+          )}
           {account.reconnectWallet && (
             <button role="menuitem" onClick={() => { setOpen(false); account.reconnectWallet?.(); }} className="w-full text-left px-3 py-2 rounded-xl hover:bg-black/5 text-sm font-medium">
               Reconnect wallet

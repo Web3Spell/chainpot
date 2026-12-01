@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { inviteRoot } from "@/lib/invite";
+import { ensureReminderDefaults } from "./profiles";
 import { BETA_MAX_MEMBERS, BETA_MAX_USD_PER_ROUND } from "@/config/network";
 import { MAX_MEMBERS, MIN_AMOUNT_PER_CYCLE, MIN_BIDDING_PHASE, MIN_MEMBERS, MIN_PAYMENT_WINDOW, type Engine } from "@/lib/pot";
 import type { Query } from "./db";
@@ -81,6 +82,7 @@ async function ensureProfile(query: Query, identity: PrivyIdentity) {
      on conflict (user_id) do update set address = coalesce(profiles.address, excluded.address)`,
     [identity.userId, account.toLowerCase()],
   );
+  await ensureReminderDefaults(query, identity);
   return account.toLowerCase();
 }
 

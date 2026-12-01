@@ -1,0 +1,53 @@
+# ChainPot scheduler: runs every ~10 minutes for free on GitHub Actions (public repo), so no server
+# is needed. Each run:
+#   1. one keeper pass: start due rounds, settle missed payments, run draws, finalize, push payouts;
+#   2. pings the app's /api/cron/reminders and /api/cron/autopay (both are idempotent).
+#
+# Settings → Secrets and variables → Actions:
+#   secrets:   CRON_SECRET (same value as in Vercel), KEEPER_PRIVATE_KEY (gas-only wallet),
+#              KEEPER_RPC_URL (paid Base RPC)
+#   variables: CHAIN = base | base-sepolia, APP_URL = https://www.chainpot.app
+# Without KEEPER_PRIVATE_KEY the keeper part runs as a dry run (logs only); reminders and autopay still run.
+# GitHub may delay scheduled runs at busy times and pauses schedules after 60 days without repo
+# activity; vercel.json keeps a daily backstop.
+name: keeper
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: keeper
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: keeper
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: keeper/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Keeper pass + reminders + autopay
+        env:
+          CHAIN: ${{ vars.CHAIN }}
+          APP_URL: ${{ vars.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          KEEPER_PRIVATE_KEY: ${{ secrets.KEEPER_PRIVATE_KEY }}
+          KEEPER_RPC_URL: ${{ secrets.KEEPER_RPC_URL }}
+          CRON_EVERY_SEC: "0"
+        run: |
+          if [ -n "$KEEPER_PRIVATE_KEY" ]; then export DRY_RUN=false; else export DRY_RUN=true; unset KEEPER_PRIVATE_KEY; fi
+          [ -n "$KEEPER_RPC_URL" ] || unset KEEPER_RPC_URL
+          npm run once
