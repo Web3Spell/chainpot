@@ -115,7 +115,8 @@ async function runCron() {
   for (const path of CRON_PATHS) {
     try {
       const r = await pingCron(APP_URL, CRON_SECRET, path);
-      log(r.ok ? "cron" : "cron_error", { path, status: r.status, ...(r.ok ? {} : { body: r.body }) });
+      // The body is each route's summary (e.g. autopay: paid / skipped / failed), so runs are debuggable.
+      log(r.ok ? "cron" : "cron_error", { path, status: r.status, body: r.body });
     } catch (err) {
       log("cron_error", { path, error: (err as Error).message.split("\n")[0] });
     }
