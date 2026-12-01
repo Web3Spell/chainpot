@@ -10,7 +10,7 @@ import { useSmartWallets } from '@privy-io/react-auth/smart-wallets';
 import { useSetActiveWallet } from '@privy-io/wagmi';
 import { useGrantAutopay } from './privy-autopay';
 import { clearIdentityToken, sharedIdentityToken } from './identity-token';
-import { AccountContext, SPONSORED, encodeCall, useEoaSendCalls, type ChainPotAccount, type ContractCall } from './account';
+import { AccountContext, SPONSORED, encodeCall, useEoaSendCalls, useOwnWalletSponsored, type ChainPotAccount, type ContractCall } from './account';
 import { accountAccess, linkedEvmWallets } from './session';
 import { WALLET_LIST } from './login-methods';
 
@@ -48,6 +48,7 @@ export function PrivyAccountBridge({ children }: { children: React.ReactNode }) 
   }, [walletsReady]);
   const smartAddress = (authenticated ? user?.smartWallet?.address ?? client?.account?.address : undefined) as `0x${string}` | undefined;
   const isSmart = !!smartAddress;
+  const ownWalletSponsored = useOwnWalletSponsored(!isSmart && !!externalAddress);
   const address = authenticated ? smartAddress ?? externalAddress : undefined;
   const access = accountAccess({
     authReady: ready, authenticated, address, walletsReady,
@@ -105,7 +106,7 @@ export function PrivyAccountBridge({ children }: { children: React.ReactNode }) 
       access,
       address,
       label,
-      sponsored: isSmart && SPONSORED,
+      sponsored: isSmart ? SPONSORED : ownWalletSponsored,
       passkeyProtected: isSmart && passkeyProtected,
       login: signIn,
       reconnectWallet: access === 'reconnect' ? reconnectWallet : undefined,
@@ -116,7 +117,7 @@ export function PrivyAccountBridge({ children }: { children: React.ReactNode }) 
       grantAutopay: isSmart ? grantAutopay : undefined,
       sendCalls: isSmart ? smartSend : eoaSend,
     }),
-    [isSmart, access, address, label, passkeyProtected, signIn, reconnectWallet, signOut, showMfaEnrollmentModal, smartSend, eoaSend, user?.email?.address, user?.phone?.number, grantAutopay, identityToken],
+    [isSmart, ownWalletSponsored, access, address, label, passkeyProtected, signIn, reconnectWallet, signOut, showMfaEnrollmentModal, smartSend, eoaSend, user?.email?.address, user?.phone?.number, grantAutopay, identityToken],
   );
 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;

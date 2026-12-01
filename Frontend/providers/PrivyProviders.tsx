@@ -30,6 +30,7 @@ const privyConfig: PrivyClientConfig = {
     accentColor: '#4F46E5',
     logo: '/images/logo-black.svg',
     landingHeader: 'Sign in to ChainPot',
+    loginMessage: 'Email sign-in has free network fees. Your own wallet pays a tiny Base fee unless it supports sponsored transactions.',
     walletChainType: 'ethereum-only',
     showWalletLoginFirst: false,
   },

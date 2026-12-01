@@ -77,7 +77,7 @@ export function SendMoneySheet({ onClose }: { onClose: () => void }) {
         <div className="flex justify-between gap-4"><dt className="text-cp-muted">Amount</dt><dd className="font-black">${usd(units!)} USDC</dd></div>
         <div className="flex justify-between gap-4"><dt className="text-cp-muted">To</dt><dd className="font-mono text-xs break-all text-right">{recipient}</dd></div>
         <div className="flex justify-between gap-4"><dt className="text-cp-muted">Network</dt><dd className="font-bold">{NETWORK.label}</dd></div>
-        <div className="flex justify-between gap-4"><dt className="text-cp-muted">Network fee</dt><dd className="font-bold">{account.mode === 'smart' && account.sponsored ? 'Free (we cover it)' : 'Paid from your wallet'}</dd></div>
+        <div className="flex justify-between gap-4"><dt className="text-cp-muted">Network fee</dt><dd className="font-bold">{account.sponsored ? 'Free (we cover it)' : 'Paid from your wallet'}</dd></div>
       </dl>
       <p className="mt-4 rounded-xl bg-cp-warn-soft px-3 py-2 text-xs font-semibold text-cp-warn">
         Blockchain transfers can’t be reversed. Make sure this address can receive USDC on {NETWORK.label}. If it’s an exchange, choose the {NETWORK.label} network for USDC deposits there.
