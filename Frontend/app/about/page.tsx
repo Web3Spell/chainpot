@@ -436,6 +436,12 @@ export default function AboutPage() {
               >
                 ▶ Watch the 2-min demo
               </a>
+              <Link
+                href="/whitepaper"
+                className="rounded-full px-4 py-3 text-center text-base font-bold text-cp-accent underline-offset-4 hover:underline"
+              >
+                Read the whitepaper →
+              </Link>
             </motion.div>
             <motion.ul variants={fadeUp} className="mt-8 flex flex-wrap gap-2">
               {['Audited by Certora', 'Built on Base', 'No gas fees', 'No seed phrase', 'Chainlink fair draw'].map(
@@ -723,6 +729,12 @@ export default function AboutPage() {
                   className="rounded-full border-3 border-cp-line px-8 py-3 font-bold text-cp-ink transition-colors hover:bg-cp-accent-soft"
                 >
                   Browse open pots
+                </Link>
+                <Link
+                  href="/whitepaper"
+                  className="rounded-full px-6 py-3 font-bold text-cp-accent underline-offset-4 hover:underline"
+                >
+                  Read the whitepaper →
                 </Link>
               </div>
             </motion.div>

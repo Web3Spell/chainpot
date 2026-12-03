@@ -18,8 +18,9 @@ interface NavbarProps {
 const NAV = [
   { label: 'My circles', href: '/dashboard' },
   { label: 'Explore', href: '/pots' },
-  { label: 'About', href: '/about' },
   { label: 'Start a circle', href: '/pots/create' },
+  { label: 'About', href: '/about' },
+  { label: 'Whitepaper', href: '/whitepaper' },
 ];
 
 function isActive(href: string, pathname: string) {
@@ -80,7 +81,7 @@ export function Navbar({ isDarkMode }: NavbarProps) {
         </div>
       </div>
 
-      {/* Phones: the same three destinations, always reachable. */}
+      {/* Phones: the same destinations, always reachable (scrolls sideways). */}
       <nav aria-label="Main" className="md:hidden flex gap-1 px-4 pb-2 overflow-x-auto [scrollbar-width:none]">
         {NAV.map((item) => (
           <Link key={item.href} href={item.href} className={link(item.href)} aria-current={isActive(item.href, pathname) ? 'page' : undefined}>
