@@ -219,7 +219,7 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
       <>
         <p>ChainPot V4 is audited by Certora, and the exact audited code is what runs on Base mainnet.</p>
         <ul>
-          <li><strong>Audited by Certora.</strong> Every high, medium and low finding was fixed and covered by a regression test, plus a fork test against the live Compound market on Base.</li>
+          <li><strong>Audited by Certora.</strong> Certora’s security assessment (July 20 to August 3, 2026) found 18 issues: no critical, 1 high, 1 medium, 10 low and 6 informational. 17 are fixed in the final audited commit; the remaining low finding (L-05, flows can stall if Compound pauses withdrawals) is acknowledged as a dependency on Compound. <a href="/audits/certora-chainpot-security-assessment.pdf" target="_blank" rel="noreferrer">Read the report (PDF)</a>.</li>
           <li><strong>No single key controls the money.</strong> All contracts and the Chainlink subscription are owned by a multi-signature Safe. Admin powers that could redirect funds are timelocked or permanently locked.</li>
           <li><strong>Rigging is ruled out by design.</strong> Draws only start once members have paid, and the random number is stored and finished in a separate step, so a draw cannot be stalled.</li>
           <li><strong>Bidding cannot be gamed.</strong> Bids open only after the payment window, each must undercut the last by 2%, and no bid can exceed what was collected.</li>
@@ -257,7 +257,7 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
         <ul>
           <li><strong>Members can still stop paying.</strong> A member who has received the pot and then defaults loses reputation and is blocked after two misses, but the contracts cannot force repayment. Invite people you know.</li>
           <li><strong>Smart-contract and partner risk.</strong> Audits reduce risk but do not remove it; Compound, Chainlink, Base and USDC are outside ChainPot’s control.</li>
-          <li><strong>Interest is variable.</strong> Compound rates move, and some rounds may earn very little.</li>
+          <li><strong>Interest is variable.</strong> Compound rates move, and some rounds may earn very little. Compound is also a dependency: if it pauses withdrawals, circle payouts wait until it resumes.</li>
           <li><strong>Rules differ by country.</strong> Members are responsible for the laws that apply to them. ChainPot is software, not a bank, and is not financial advice. See the <Link href="/risk">Risk Disclosure</Link>.</li>
         </ul>
         <p>Next on the roadmap: higher beta limits as circles complete, more sign-in options, and more local payment methods for adding money.</p>

@@ -253,7 +253,7 @@ export const FAQ_GROUPS: Group[] = [
       },
       {
         q: 'Are the contracts audited?',
-        a: 'Yes, by Certora, and the app only uses the audited code. Audits reduce risk but can’t guarantee there are no bugs.',
+        a: 'Yes. Certora audited the ChainPot contracts (July 20 to August 3, 2026): 17 of 18 findings are fixed and the last, a low-severity dependency on Compound, is acknowledged. The app only uses the audited code. The full report is linked from the whitepaper. Audits reduce risk but can’t guarantee there are no bugs.',
       },
       {
         q: 'What if I lose my phone?',

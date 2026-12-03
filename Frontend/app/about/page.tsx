@@ -80,7 +80,7 @@ const FEATURES = [
 const TRUST = [
   {
     title: 'Audited by Certora',
-    body: 'Every rule of the circle lives in smart contracts that were formally verified and audited by Certora. The app only uses the audited code.',
+    body: 'Every rule of the circle lives in smart contracts audited by Certora, and the app only uses the audited code. 17 of 18 findings fixed; read the report from the whitepaper.',
   },
   {
     title: 'A vault no one can drain',
