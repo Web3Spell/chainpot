@@ -15,7 +15,7 @@ export const FAQ_GROUPS: Group[] = [
     items: [
       {
         q: 'What is ChainPot?',
-        a: 'A savings circle (also called a chit fund, committee, kitty, tontine, susu or hui) that runs on smart contracts. A group agrees an amount, everyone pays in each round, and one member takes the whole pot each round until everyone has had a turn.',
+        a: 'A savings circle (also called a committee, kitty, tontine, susu or hui) that runs on smart contracts. A group agrees an amount, everyone pays in each round, and one member takes the whole pot each round until everyone has had a turn.',
       },
       {
         q: 'Why use ChainPot instead of a normal committee?',
@@ -279,12 +279,12 @@ export const FAQ_GROUPS: Group[] = [
     label: 'Legal',
     items: [
       {
-        q: 'Is ChainPot a bank or a chit fund company?',
-        a: 'No. ChainPot is software. We don’t hold money, take deposits, run circles for profit, or act as a chit fund foreman. Each circle is an arrangement among its members.',
+        q: 'Is ChainPot a bank or a savings scheme company?',
+        a: 'No. ChainPot is software. We don’t hold money, take deposits, run circles for profit, or act as the organiser or foreman of any circle. Each circle is an arrangement among its members.',
       },
       {
         q: 'Is it legal where I live?',
-        a: 'Laws on savings circles and digital assets vary by country. You’re responsible for following yours. Don’t use ChainPot to run a commercial chit business or advertise circles to the public where that needs a licence.',
+        a: 'Laws on savings circles and digital assets vary by country. You’re responsible for following yours. Don’t use ChainPot to run a commercial savings circle business or advertise circles to the public where that needs a licence.',
       },
       {
         q: 'Who can use ChainPot?',

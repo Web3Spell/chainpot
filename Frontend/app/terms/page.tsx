@@ -49,8 +49,8 @@ const sections: LegalSection[] = [
           <li>you have not previously been barred from the Interface.</li>
         </ul>
         <p>
-          You are solely responsible for knowing and following the laws that apply to you, including any law on chit
-          funds, savings groups, money circulation schemes, lotteries, foreign exchange, digital assets and tax. We may
+          You are solely responsible for knowing and following the laws that apply to you, including any law on savings
+          circles, savings groups, money circulation schemes, lotteries, foreign exchange, digital assets and tax. We may
           block access from any place where we believe the Interface should not be offered.
         </p>
       </>
@@ -69,7 +69,7 @@ const sections: LegalSection[] = [
         <p>ChainPot is <strong>not</strong>:</p>
         <ul>
           <li>a bank, deposit-taker, lender, credit provider or payment institution;</li>
-          <li>a chit fund company, foreman, promoter or manager of any Circle;</li>
+          <li>a savings scheme company, foreman, promoter or manager of any Circle;</li>
           <li>a broker, exchange, money transmitter, custodian or escrow agent;</li>
           <li>an investment, financial, legal or tax adviser; or</li>
           <li>a party to any Circle, or to any agreement or understanding between members of a Circle.</li>
@@ -291,7 +291,7 @@ const sections: LegalSection[] = [
           <li>join or organise a Circle intending not to pay, or to persuade others to pay while planning to stop after receiving the pot;</li>
           <li>defraud, mislead, threaten or harass any person;</li>
           <li>launder money, finance terrorism, evade sanctions or move proceeds of crime;</li>
-          <li>run a chit fund, savings or collective investment business for profit, charge members commissions, or advertise Circles to the public, where doing so requires a licence or registration you do not have;</li>
+          <li>run a savings circle, savings or collective investment business for profit, charge members commissions, or advertise Circles to the public, where doing so requires a licence or registration you do not have;</li>
           <li>promise members returns, guarantees or protections that ChainPot does not provide;</li>
           <li>use bots, fake or multiple accounts, or other people&apos;s identities;</li>
           <li>exploit a bug, interfere with the Interface, the Protocol or other users, or try to get unauthorised access; or</li>

@@ -129,7 +129,7 @@ export function TermsGate() {
             ['Miss a payment, lose your place.', 'No grace period, no refund of what you already paid, no rejoining that circle.'],
             ['Members can stop paying.', 'Someone who already got the pot can stop paying and keep it. ChainPot can’t force them to pay or cover the loss.'],
             ['No guarantees.', 'Interest is variable and not promised. Smart contracts and the services we use can fail.'],
-            ['Not advice, not a bank or chit fund operator.', 'You follow the laws where you live and handle your own taxes.'],
+            ['Not advice, not a bank or savings scheme operator.', 'You follow the laws where you live and handle your own taxes.'],
           ].map(([strong, rest]) => (
             <li key={strong} className="flex gap-2.5">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-black" aria-hidden />

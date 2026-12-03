@@ -106,7 +106,7 @@ const sections: LegalSection[] = [
     title: 'Legal, regulatory and tax risk',
     body: (
       <p>
-        Laws on savings circles, chit funds, digital assets and payments differ between countries and change often. A
+        Laws on savings circles, collective savings schemes, digital assets and payments differ between countries and change often. A
         change in law, or a regulator&apos;s decision, could limit or end ChainPot in your country, or make some uses
         unlawful. You are responsible for complying with your local laws and for your taxes.
       </p>

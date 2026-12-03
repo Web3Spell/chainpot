@@ -26,6 +26,7 @@ export default function Home() {
     { id: 'home', label: 'Home', href: '/' },
     { id: 'pots', label: 'Pots', href: '/pots' },
     { id: 'about', label: 'About', href: '/about' },
+    { id: 'whitepaper', label: 'Whitepaper', href: '/whitepaper' },
   ];
 
   const handleGetStarted = () => {
@@ -262,6 +263,7 @@ export default function Home() {
           className="text-center py-2 text-white/40 text-sm"
         >
           © 2026 ChainPot ·{' '}
+          <Link href="/whitepaper" className="hover:text-white/80">Whitepaper</Link> ·{' '}
           <Link href="/terms" className="hover:text-white/80">Terms</Link> ·{' '}
           <Link href="/risk" className="hover:text-white/80">Risks</Link> ·{' '}
           <Link href="/privacy" className="hover:text-white/80">Privacy</Link>
