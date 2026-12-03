@@ -3,6 +3,11 @@
 Three pieces: the X Article (long form), the launch post that shares it, and the quote post.
 Attach the mainnet walkthrough video (`demo-video/out/ChainPot-Walkthrough-mainnet-final.mp4`) to the launch post.
 
+Images in this folder:
+- `chainpot-article-cover-1500x600.png`: X Article cover (5:2).
+- `chainpot-post-1600x900.png`: image for the launch post or quote post (16:9), if you post without the video.
+- `chainpot-square-1080.png`: square version for Instagram, LinkedIn or a reply.
+
 ---
 
 ## 1. X Article
