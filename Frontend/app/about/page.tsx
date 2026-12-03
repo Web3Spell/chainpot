@@ -418,7 +418,7 @@ export default function AboutPage() {
               <span className="text-cp-accent">Trust the code.</span>
             </motion.h1>
             <motion.p variants={fadeUp} className="mt-6 max-w-xl text-lg leading-relaxed text-cp-muted">
-              ChainPot is the savings circle your family already knows (chit fund, committee, kitty) running on
+              ChainPot is the savings circle your family already knows (committee, kitty, tontine) running on
               audited smart contracts. Everyone chips in each round, one person takes the pot, and nobody has to
               hold the money or chase payments.
             </motion.p>
