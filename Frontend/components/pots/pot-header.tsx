@@ -8,9 +8,9 @@ import Link from 'next/link';
 import { engineContract, useMemberState, usePot } from '@/hooks/useRoscaEngine';
 import { registerMemberCall, useCanJoin, useIsRegistered } from '@/hooks/useMemberRegistry';
 import { contractCall, useContractAction } from '@/hooks/useContractAction';
-import { fetchInvite, inviteLink, inviteRoot, loadInvite, proofFor, publishInvite, readInviteFromHash, saveInvite } from '@/lib/invite';
-import { PotStatus, engineLabel, formatDuration, potHref, sameAddress, shortAddress, type Engine } from '@/lib/pot';
-import { Share2 } from 'lucide-react';
+import { fetchInvite, inviteLink, inviteRoot, loadInvite, normalizeAddresses, proofFor, publishInvite, readInviteFromHash, saveInvite } from '@/lib/invite';
+import { MAX_MEMBERS, MIN_MEMBERS, PotStatus, engineLabel, formatDuration, potHref, sameAddress, shortAddress, type Engine } from '@/lib/pot';
+import { Plus, Share2, Trash2 } from 'lucide-react';
 import { usePotConfig } from '@/hooks/useRoscaEngine';
 import { usePotNames } from '@/hooks/usePotNames';
 import { Money } from '@/components/money';
@@ -76,8 +76,26 @@ export function PotHeader({ potId, engine }: PotHeaderProps) {
   const join = useContractAction();
   const leave = useContractAction();
   const start = useContractAction();
+  const editInvites = useContractAction();
   const { list: inviteList, onServer, loading: inviteLoading } = useInviteList(engine, potId, pot?.merkleRoot);
   const [copied, setCopied] = useState(false);
+  const [roster, setRoster] = useState<`0x${string}`[]>([]);
+  const [newAddress, setNewAddress] = useState('');
+  const [rosterMessage, setRosterMessage] = useState('');
+  const [submittedRoster, setSubmittedRoster] = useState<`0x${string}`[]>();
+
+  useEffect(() => {
+    if (inviteList) setRoster(inviteList);
+  }, [inviteList]);
+
+  useEffect(() => {
+    if (!editInvites.isConfirmed || !submittedRoster) return;
+    saveInvite(submittedRoster);
+    void publishInvite(engine, potId, submittedRoster).then((ok) => {
+      setRosterMessage(ok ? 'Invite list updated. New invite links now use this list.' : 'Invite root updated, but sharing data could not be synced. Try again by sharing the circle.');
+    });
+    setSubmittedRoster(undefined);
+  }, [editInvites.isConfirmed, submittedRoster, engine, potId]);
 
   const shareUrl = useMemo(
     () => {
@@ -157,6 +175,25 @@ export function PotHeader({ potId, engine }: PotHeaderProps) {
     await copyLink();
   };
 
+  const addInvite = () => {
+    const { valid, invalid, duplicates } = normalizeAddresses([...roster.map(String), newAddress]);
+    if (invalid.length) return setRosterMessage('Enter a valid wallet address.');
+    if (duplicates.length) return setRosterMessage('That wallet is already invited.');
+    if (valid.length > MAX_MEMBERS) return setRosterMessage(`A circle can have up to ${MAX_MEMBERS} invitees.`);
+    setRoster(valid);
+    setNewAddress('');
+    setRosterMessage('');
+  };
+
+  const saveRoster = () => {
+    if (roster.length < MIN_MEMBERS) return setRosterMessage(`Keep at least ${MIN_MEMBERS} invitees.`);
+    if (roster.length > MAX_MEMBERS) return setRosterMessage(`A circle can have up to ${MAX_MEMBERS} invitees.`);
+    if (inviteRoot(roster).toLowerCase() === pot.merkleRoot.toLowerCase()) return setRosterMessage('No invite list changes to save.');
+    setSubmittedRoster(roster);
+    setRosterMessage('');
+    editInvites.write({ ...contract, functionName: 'updateMerkleRoot', args: [potId, inviteRoot(roster)] });
+  };
+
   return (
     <section className="mb-8 text-cp-ink" id="invite">
       <Link href="/dashboard" className="inline-flex items-center min-h-11 text-sm font-bold text-cp-muted hover:text-cp-ink rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cp-accent">
@@ -218,6 +255,40 @@ export function PotHeader({ potId, engine }: PotHeaderProps) {
           </p>
         )}
       </Card>
+      {isCreator && isOpen && inviteList && (
+        <Card className="p-5 mt-4">
+          <div className="flex items-start justify-between gap-4 flex-wrap">
+            <div>
+              <h2 className="text-lg font-bold">Manage invite list</h2>
+              <p className="text-sm text-cp-muted mt-1">Add or remove wallets. Saving updates the invite root with a wallet transaction; old invite links stop matching.</p>
+            </div>
+            <span className="text-xs text-cp-muted">{roster.length} / {MAX_MEMBERS}</span>
+          </div>
+          {pot.rootFrozen ? (
+            <p className="mt-4 text-sm text-cp-muted">The invite list is locked because the circle has started.</p>
+          ) : (
+            <>
+              <div className="flex gap-2 mt-4">
+                <input value={newAddress} onChange={(event) => setNewAddress(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addInvite(); } }} placeholder="Wallet address (0x…)" aria-label="Wallet address to invite" className="min-w-0 flex-1 rounded-xl border border-cp-line bg-cp-surface px-3 py-2 text-sm" />
+                <Button variant="secondary" onClick={addInvite} disabled={!newAddress.trim()}><Plus className="h-4 w-4" aria-hidden="true" /> Add</Button>
+              </div>
+              <ul className="mt-3 divide-y divide-cp-line">
+                {roster.map((wallet) => (
+                  <li key={wallet.toLowerCase()} className="flex items-center justify-between gap-3 py-2 text-sm">
+                    <span className="font-mono break-all">{wallet}</span>
+                    <button type="button" onClick={() => { setRoster((current) => current.filter((address) => !sameAddress(address, wallet))); setRosterMessage(''); }} aria-label={`Remove ${wallet} from invite list`} className="shrink-0 rounded-lg p-2 text-cp-muted hover:text-cp-danger"><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex items-center gap-3 mt-4 flex-wrap">
+                <Button onClick={saveRoster} disabled={editInvites.isBusy || inviteRoot(roster).toLowerCase() === pot.merkleRoot.toLowerCase()}>{editInvites.isPending ? 'Confirm in wallet…' : editInvites.isConfirming ? 'Updating invite list…' : 'Save invite list'}</Button>
+                {editInvites.isConfirmed && <span className="text-sm text-cp-success">Updated</span>}
+              </div>
+              {(rosterMessage || editInvites.errorMessage) && <p role="status" className="mt-3 text-sm text-cp-muted">{rosterMessage || editInvites.errorMessage}</p>}
+            </>
+          )}
+        </Card>
+      )}
     </section>
   );
 }
