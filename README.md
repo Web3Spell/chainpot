@@ -10,7 +10,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Solidity 0.8.24](https://img.shields.io/badge/solidity-0.8.24-363636)](smart-contracts/v4/)
 [![Foundry](https://img.shields.io/badge/foundry-1.4-orange)](smart-contracts/v4/)
-[![Network: Base Sepolia](https://img.shields.io/badge/network-Base%20Sepolia-0052FF)](https://sepolia.basescan.org/)
+[![Network: Base Mainnet](https://img.shields.io/badge/network-Base%20Mainnet-0052FF)](https://basescan.org/)
 [![Tests: 48/48](https://img.shields.io/badge/tests-48%2F48%20passing-brightgreen)](smart-contracts/v4/test/)
 [![Audit: Certora Remediated](https://img.shields.io/badge/audit-Certora%20Remediated-success)](smart-contracts/v4/CERTORA_REMEDIATION_REPORT.md)
 
@@ -167,22 +167,24 @@ ChainPot V4 has undergone extensive security reviews and formal remediation inco
 
 ---
 
-## Live on Base Sepolia (`chainId 84532`)
+## Live on Base Mainnet (`chainId 8453`)
 
-The entire V4 stack is deployed, wired, and verified on **Base Sepolia**:
+ChainPot V4 launched on Base mainnet on 25 November 2026. The deployed addresses below match the [mainnet deployment record](smart-contracts/v4/DEPLOYMENT_MAINNET.md). The app selects these contracts with `NEXT_PUBLIC_CHAIN=base`.
 
-| Contract Name | Deployed Address | Basescan Explorer |
+| Contract | Mainnet Address | Basescan |
 | :--- | :--- | :--- |
-| **`MemberRegistryV4`** | `0x5860dDEE64256Cf77924209b1eEEb4ddf92B3395` | [View on Basescan](https://sepolia.basescan.org/address/0x5860dDEE64256Cf77924209b1eEEb4ddf92B3395) |
-| **`VRFProviderV4`** | `0x02C179C8ddD881Ae61C50D06440a849EFCBEf504` | [View on Basescan](https://sepolia.basescan.org/address/0x02C179C8ddD881Ae61C50D06440a849EFCBEf504) |
-| **`CompoundIntegratorV4`** | `0xa530364AfcEFeB70938Ec2D1aDdc1f64410610B6` | [View on Basescan](https://sepolia.basescan.org/address/0xa530364AfcEFeB70938Ec2D1aDdc1f64410610B6) |
-| **`VaultV4`** | `0x3D5dd83A9977BBEA876F9380cfd56A6B9E064C95` | [View on Basescan](https://sepolia.basescan.org/address/0x3D5dd83A9977BBEA876F9380cfd56A6B9E064C95) |
-| **`CircleEngineV4`** | `0x8EA7cdD4Ae50FC8BF99a76eD182F0665710D81Db` | [View on Basescan](https://sepolia.basescan.org/address/0x8EA7cdD4Ae50FC8BF99a76eD182F0665710D81Db) |
-| **`AuctionEngineV4`** | `0x347B063538219961a747192d0656c1b4e382Da2e` | [View on Basescan](https://sepolia.basescan.org/address/0x347B063538219961a747192d0656c1b4e382Da2e) |
-| **`USDC`** | `0x036CbD53842c5426634e7929541eC2318f3dCF7e` | [View on Basescan](https://sepolia.basescan.org/address/0x036CbD53842c5426634e7929541eC2318f3dCF7e) |
-| **`Compound III cUSDCv3`**| `0x571621Ce60Cebb0c1D442B5afb38B1663C6Bf017` | [View on Basescan](https://sepolia.basescan.org/address/0x571621Ce60Cebb0c1D442B5afb38B1663C6Bf017) |
+| **`MemberRegistryV4`** | `0xb35737D20D2009cBb8C38DEDf38F9960507734bC` | [View](https://basescan.org/address/0xb35737D20D2009cBb8C38DEDf38F9960507734bC) |
+| **`VRFProviderV4`** | `0x78CC6E0AaFb256233d18459AC2E248C3303ceC8C` | [View](https://basescan.org/address/0x78CC6E0AaFb256233d18459AC2E248C3303ceC8C) |
+| **`CompoundIntegratorV4`** | `0x5ea4241d1fd99B83b15826c8A88d01008d233007` | [View](https://basescan.org/address/0x5ea4241d1fd99B83b15826c8A88d01008d233007) |
+| **`VaultV4`** | `0x6d1d2cF9BA316181a4d1BE21C3D785d4dE2FA3E6` | [View](https://basescan.org/address/0x6d1d2cF9BA316181a4d1BE21C3D785d4dE2FA3E6) |
+| **`CircleEngineV4`** | `0xE6F857BA235B9a1460322adB75Cb7A76D385568c` | [View](https://basescan.org/address/0xE6F857BA235B9a1460322adB75Cb7A76D385568c) |
+| **`AuctionEngineV4`** | `0x0F67D2B6cFa3fA0E143874104A0D803137F48499` | [View](https://basescan.org/address/0x0F67D2B6cFa3fA0E143874104A0D803137F48499) |
+| **`USDC`** | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | [View](https://basescan.org/address/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913) |
+| **`Compound III cUSDCv3`** | `0xb125E6687d4313864e53df431d5425969c15Eb2F` | [View](https://basescan.org/address/0xb125E6687d4313864e53df431d5425969c15Eb2F) |
 
-### Live Testnet Verified Transactions:
+### Base Sepolia Testnet Validation
+
+The following transactions are historical Base Sepolia testnet proofs; they are not mainnet transactions:
 - **Circle Pot Program (Program A):**
   - Pot Created: [`0xa68578bd...`](https://sepolia.basescan.org/tx/0xa68578bda93e6b045bf8a1d0083e45792ec74edaadfcff1d2df2171365cf78fe)
   - Member 1 Join: [`0x1258ab56...`](https://sepolia.basescan.org/tx/0x1258ab56e2191311a0546e467346a8b893deefd85af816813edbc88e4da30622)
