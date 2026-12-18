@@ -3,7 +3,8 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { CHAIN } from '@/config/chain';
-import { PrivyProvider, type PrivyClientConfig } from '@privy-io/react-auth';
+import { NETWORK, PUBLIC_RPC_URL } from '@/config/network';
+import { addRpcUrlOverrideToChain, PrivyProvider, type PrivyClientConfig } from '@privy-io/react-auth';
 import { SmartWalletsProvider } from '@privy-io/react-auth/smart-wallets';
 import { WagmiProvider as PrivyWagmiProvider, createConfig } from '@privy-io/wagmi';
 import { transports } from '@/config/wagmi';
@@ -12,6 +13,7 @@ import { linkedEvmWallets, selectSessionWallet } from '@/lib/aa/session';
 import { WALLET_LIST, parseLoginMethods } from '@/lib/aa/login-methods';
 
 const config = createConfig({ chains: [CHAIN], transports });
+const privyChain = PUBLIC_RPC_URL === NETWORK.defaultRpc ? CHAIN : addRpcUrlOverrideToChain(CHAIN, PUBLIC_RPC_URL);
 const restoreSessionWallet: NonNullable<React.ComponentProps<typeof PrivyWagmiProvider>['setActiveWalletForWagmi']> = ({ wallets, user }) => {
   const { current, connections } = config.state;
   const activeAddress = current ? connections.get(current)?.accounts[0] : undefined;
@@ -38,8 +40,8 @@ const privyConfig: PrivyClientConfig = {
   legal: { termsAndConditionsUrl: '/terms', privacyPolicyUrl: '/privacy' },
   // Every phone/email/social login gets an embedded signer that owns a smart wallet.
   embeddedWallets: { ethereum: { createOnLogin: 'users-without-wallets' }, showWalletUIs: false },
-  defaultChain: CHAIN,
-  supportedChains: [CHAIN],
+  defaultChain: privyChain,
+  supportedChains: [privyChain],
 };
 
 export default function PrivyProviders({ appId, queryClient, children }: { appId: string; queryClient: QueryClient; children: React.ReactNode }) {
